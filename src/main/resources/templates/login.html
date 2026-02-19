@@ -408,7 +408,7 @@
             <input type="checkbox" name="remember" id="remember">
             <span>Remember me</span>
         </label>
-        <a href="#" class="forgot-password">Forgot Password?</a>
+        <a href="#" class="forgot-password" id="forgotPasswordBtn">Forgot Password?</a>
     </div>
 
     <button type="submit" class="btn-login">Sign In</button>
@@ -459,5 +459,175 @@
             localStorage.setItem('theme', theme);
         });
     </script>
+    <!-- ===== FORGOT PASSWORD MODAL ===== -->
+<div id="forgotModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;">
+    <div style="background:var(--bg-secondary); border:1px solid var(--border-color); padding:50px 40px; max-width:450px; width:90%; position:relative;">
+        
+        <!-- Close Button -->
+        <button id="closeModal" style="position:absolute; top:15px; right:20px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-secondary);">✕</button>
+
+        <!-- STEP 1: Enter Email -->
+        <div id="step1">
+            <h2 style="font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:400; margin-bottom:10px; color:var(--text-primary);">Forgot Password</h2>
+            <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:30px;">Enter your registered email address and we'll send you an OTP.</p>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="otpEmail" placeholder="Enter your email" />
+            </div>
+
+            <p id="step1Error" style="color:#e74c3c; font-size:0.88rem; margin-bottom:15px; display:none;"></p>
+
+            <button id="sendOtpBtn" class="btn-login" style="margin-top:10px;">Send OTP</button>
+        </div>
+
+        <!-- STEP 2: Enter OTP + New Password -->
+        <div id="step2" style="display:none;">
+            <h2 style="font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:400; margin-bottom:10px; color:var(--text-primary);">Reset Password</h2>
+            <p style="color:var(--text-secondary); font-size:0.95rem; margin-bottom:30px;">Enter the OTP sent to your email and choose a new password.</p>
+
+            <div class="form-group">
+                <label>OTP</label>
+                <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6" />
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="newPassword" placeholder="Enter new password" />
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm new password" />
+            </div>
+
+            <p id="step2Error" style="color:#e74c3c; font-size:0.88rem; margin-bottom:15px; display:none;"></p>
+            <p id="step2Success" style="color:#27ae60; font-size:0.88rem; margin-bottom:15px; display:none;"></p>
+
+            <button id="resetBtn" class="btn-login" style="margin-top:10px;">Reset Password</button>
+            <p style="text-align:center; margin-top:15px; font-size:0.88rem; color:var(--text-secondary);">
+                Wrong email? <a href="#" id="backToStep1" style="color:var(--accent-primary);">Go back</a>
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // ===== FORGOT PASSWORD MODAL LOGIC =====
+    const modal = document.getElementById('forgotModal');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+
+    // Open modal
+    document.getElementById('forgotPasswordBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        modal.style.display = 'flex';
+    });
+
+    // Close modal
+    document.getElementById('closeModal').addEventListener('click', () => {
+        modal.style.display = 'none';
+        resetModal();
+    });
+
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) { modal.style.display = 'none'; resetModal(); }
+    });
+
+    // Back to step 1
+    document.getElementById('backToStep1').addEventListener('click', (e) => {
+        e.preventDefault();
+        step2.style.display = 'none';
+        step1.style.display = 'block';
+    });
+
+    // STEP 1 — Send OTP
+    document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+        const email = document.getElementById('otpEmail').value.trim();
+        const errorEl = document.getElementById('step1Error');
+        errorEl.style.display = 'none';
+
+        if (!email) { showError(errorEl, 'Please enter your email.'); return; }
+
+        const btn = document.getElementById('sendOtpBtn');
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`/forgot-password?email=${encodeURIComponent(email)}`, { method: 'POST' });
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                step1.style.display = 'none';
+                step2.style.display = 'block';
+            } else {
+                showError(errorEl, data.message || 'Email not found.');
+            }
+        } catch (err) {
+            showError(errorEl, 'Something went wrong. Try again.');
+        } finally {
+            btn.textContent = 'Send OTP';
+            btn.disabled = false;
+        }
+    });
+
+    // STEP 2 — Reset Password
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+        const email    = document.getElementById('otpEmail').value.trim();
+        const otp      = document.getElementById('otpInput').value.trim();
+        const newPass  = document.getElementById('newPassword').value;
+        const confPass = document.getElementById('confirmPassword').value;
+        const errorEl  = document.getElementById('step2Error');
+        const successEl = document.getElementById('step2Success');
+
+        errorEl.style.display = 'none';
+        successEl.style.display = 'none';
+
+        if (!otp || otp.length !== 6)    { showError(errorEl, 'Enter a valid 6-digit OTP.'); return; }
+        if (!newPass)                     { showError(errorEl, 'Enter a new password.'); return; }
+        if (newPass !== confPass)         { showError(errorEl, 'Passwords do not match.'); return; }
+
+        const btn = document.getElementById('resetBtn');
+        btn.textContent = 'Resetting...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`/reset-password?email=${encodeURIComponent(email)}&otp=${encodeURIComponent(otp)}&newPassword=${encodeURIComponent(newPass)}`, { method: 'POST' });
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                successEl.textContent = '✅ Password reset! Redirecting to login...';
+                successEl.style.display = 'block';
+                setTimeout(() => { modal.style.display = 'none'; resetModal(); }, 2500);
+            } else {
+                showError(errorEl, data.message || 'Invalid or expired OTP.');
+            }
+        } catch (err) {
+            showError(errorEl, 'Something went wrong. Try again.');
+        } finally {
+            btn.textContent = 'Reset Password';
+            btn.disabled = false;
+        }
+    });
+
+    function showError(el, msg) {
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    function resetModal() {
+        step1.style.display = 'block';
+        step2.style.display = 'none';
+        document.getElementById('otpEmail').value = '';
+        document.getElementById('otpInput').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+        document.getElementById('step1Error').style.display = 'none';
+        document.getElementById('step2Error').style.display = 'none';
+        document.getElementById('step2Success').style.display = 'none';
+    }
+</script>
 </body>
 </html>

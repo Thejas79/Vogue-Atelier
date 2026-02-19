@@ -1,26 +1,37 @@
 package com.vogue.vogueatelier.controller;
 
-import java.security.Principal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.vogue.vogueatelier.model.CartItem;
 import com.vogue.vogueatelier.model.Order;
 import com.vogue.vogueatelier.model.OrderItem;
+import com.vogue.vogueatelier.model.PasswordResetOtp;
 import com.vogue.vogueatelier.model.Product;
 import com.vogue.vogueatelier.model.User;
 import com.vogue.vogueatelier.model.UserSubscription;
 import com.vogue.vogueatelier.repository.OrderRepository;
+import com.vogue.vogueatelier.repository.PasswordResetOtpRepository;
 import com.vogue.vogueatelier.repository.UserRepository;
 import com.vogue.vogueatelier.repository.UserSubscriptionRepository;
 import com.vogue.vogueatelier.service.ProductService;
@@ -29,7 +40,11 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class Control {
+	@Autowired
+	private OtpService otpService;
 
+	@Autowired
+	private PasswordResetOtpRepository otpResetRepository;
     @Autowired
     private ProductService service;
 
@@ -432,5 +447,31 @@ public class Control {
                 "tax", String.format("%.2f", tax),
                 "total", String.format("%.2f", subtotal + tax),
                 "count", cart.size());
+    }
+ // ===================== FORGOT PASSWORD =====================
+
+    @PostMapping("/forgot-password")
+    @ResponseBody
+    public Map<String, String> forgotPassword(@RequestParam String email) {
+        if (userRepository.findByEmail(email).isEmpty()) {
+            return Map.of("status", "error", "message", "Email not found.");
+        }
+        otpService.generateAndSendOtp(email);
+        return Map.of("status", "success", "message", "OTP sent to your email.");
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseBody
+    public Map<String, String> resetPassword(@RequestParam String email,
+                                              @RequestParam String otp,
+                                              @RequestParam String newPassword) {
+        boolean valid = otpService.verifyOtp(email, otp);
+        if (!valid) {
+            return Map.of("status", "error", "message", "Invalid or expired OTP.");
+        }
+        User user = userRepository.findByEmail(email).get();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        return Map.of("status", "success", "message", "Password reset successful.");
     }
 }

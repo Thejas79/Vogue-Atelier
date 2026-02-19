@@ -22,21 +22,23 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-            	    .requestMatchers(
-            	        "/",
-            	        "/login",
-            	        "/login/**",
-            	        "/signup",
-            	        "/signup/**",
-            	        "/css/**",
-            	        "/js/**",
-            	        "/images/**",
-            	        "/error",
-            	        "/home",        // ← ADD
-            	        "/index",       // ← ADD
-            	        "/category/**", // ← ADD
-            	        "/search"       // ← ADD
-            	    ).permitAll()
+            		.requestMatchers(
+            			    "/",
+            			    "/login",
+            			    "/login/**",
+            			    "/signup",
+            			    "/signup/**",
+            			    "/css/**",
+            			    "/js/**",
+            			    "/images/**",
+            			    "/error",
+            			    "/home",
+            			    "/index",
+            			    "/category/**",
+            			    "/search",
+            			    "/forgot-password",
+            			    "/reset-password"
+            			).permitAll()
             	    .anyRequest().authenticated()
             	)
             .formLogin(form -> form
