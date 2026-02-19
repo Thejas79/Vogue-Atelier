@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar"
+     style="display:flex;align-items:center;padding:0 2.5rem;height:68px;
+            background:#111;font-family:'Lato',sans-serif;letter-spacing:0.04em;
+            position:sticky;top:0;z-index:1000;
+            border-bottom:1px solid rgba(201,165,103,0.15);">
+
+  <!-- Logo -->
+  <div style="font-family:'Playfair Display',Georgia,serif;font-size:1.2rem;font-weight:700;
+              text-transform:uppercase;letter-spacing:0.15em;color:#f5f0e8;
+              white-space:nowrap;margin-right:2.5rem;">
+    VOGUE ATELIER
+  </div>
+
+  <!-- Nav links -->
+  <ul style="display:flex;list-style:none;gap:2rem;margin:0;padding:0;">
+    <li><a th:href="@{/home}"  class="nav-link">Home</a></li>
+    <li><a th:href="@{/index}" class="nav-link">Shop</a></li>
+    <li><a th:href="@{/laundry}" class="nav-link">Laundry</a></li>
+  </ul>
+
+  <!-- Right cluster -->
+  <div style="display:flex;align-items:center;gap:0.8rem;margin-left:auto;">
+
+    <!-- Search + Cart (shop pages only) -->
+    <div th:if="${showShopIcons}" style="display:contents;">
+      <form th:action="@{/search}" method="get" class="search-form">
+        <input type="text" name="keyword" placeholder="Search..."
+               autocomplete="off" class="search-input"/>
+        <button type="submit" class="search-btn" aria-label="Search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="16.5" y1="16.5" x2="22" y2="22"/>
+          </svg>
+        </button>
+      </form>
+
+      <a th:href="@{/cart}" class="icon-btn" aria-label="Cart">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">
+      <span id="themeIcon">☀️</span>
+    </button>
+
+    <!-- Profile (logged in) -->
+    <a th:if="${#authentication != null and #authentication.authenticated and #authentication.name != 'anonymousUser'}"
+       th:href="@{/profile}" class="icon-btn" aria-label="Profile">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </a>
+
+    <!-- Login / Sign Up (not logged in) -->
+    <div th:if="${#authentication == null or !#authentication.authenticated or #authentication.name == 'anonymousUser'}"
+         style="display:flex;gap:0.6rem;align-items:center;">
+      <a th:href="@{/login}"  class="nav-link" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;">Login</a>
+      <a th:href="@{/signup}" class="signup-btn">Sign Up</a>
+    </div>
+
+  </div>
+
+  <!-- ✅ All navbar styles + theme logic in one place -->
+  <style>
+    .nav-link {
+      color: #c8bfa8; text-decoration: none; font-size: 0.9rem;
+      letter-spacing: 0.08em; transition: color 0.2s;
+    }
+    .nav-link:hover { color: #f5f0e8; }
+
+    .icon-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px;
+      background: rgba(20,18,14,0.75);
+      border: 1px solid rgba(200,191,168,0.22);
+      border-radius: 2px; cursor: pointer;
+      color: #c8bfa8; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+      font-size: 0.95rem;
+    }
+    .icon-btn:hover {
+      border-color: rgba(200,191,168,0.55);
+      color: #f5f0e8;
+    }
+
+    .search-form {
+      display: flex; align-items: center;
+      background: rgba(20,18,14,0.75);
+      border: 1px solid rgba(200,191,168,0.22);
+      border-radius: 2px; padding: 0 0.6rem 0 1rem;
+      height: 36px; gap: 0.4rem;
+      transition: border-color 0.25s;
+    }
+    .search-form:focus-within { border-color: rgba(200,191,168,0.55); }
+    .search-input {
+      background: transparent; border: none; outline: none;
+      color: #f5f0e8; font-family: 'Lato', sans-serif;
+      font-size: 0.82rem; letter-spacing: 0.1em; width: 140px;
+    }
+    .search-input::placeholder { color: rgba(200,191,168,0.35); font-style: italic; }
+    .search-btn {
+      background: none; border: none; cursor: pointer; padding: 4px;
+      display: flex; align-items: center;
+      color: rgba(200,191,168,0.5); transition: color 0.2s;
+    }
+    .search-btn:hover { color: #c8bfa8; }
+
+    .signup-btn {
+      color: #111; background: #c8bfa8; padding: 6px 14px;
+      border-radius: 2px; font-size: 0.78rem; letter-spacing: 0.12em;
+      text-decoration: none; text-transform: uppercase; transition: background 0.2s;
+    }
+    .signup-btn:hover { background: #f5f0e8; }
+  </style>
+
+
+
+</nav>
+
+</body>
+</html>

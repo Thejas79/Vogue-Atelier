@@ -1,0 +1,2124 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Premium Laundry Services - VOGUE ATELIER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Lato:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Light Theme Variables (Default) */
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f5f5;
+            --text-primary: #2c2c2c;
+            --text-secondary: #666;
+            --text-light: #888;
+            --border-color: #e8e8e8;
+            --accent-primary: #c9a567;
+            --accent-secondary: #1a1a1a;
+            --card-bg: #ffffff;
+            --nav-bg: #ffffff;
+            --table-header-bg: #2c2c2c;
+            --table-header-text: #ffffff;
+            --highlight-bg: #2c2c2c;
+            --highlight-text: #ffffff;
+        }
+
+        /* Dark Theme Variables */
+        body.dark-theme {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #b8b8b8;
+            --text-light: #888;
+            --border-color: #333;
+            --accent-primary: #c9a567;
+            --accent-secondary: #e8e8e8;
+            --card-bg: #1a1a1a;
+            --nav-bg: #1a1a1a;
+            --table-header-bg: #0f0f0f;
+            --table-header-text: #e8e8e8;
+            --highlight-bg: #0f0f0f;
+            --highlight-text: #e8e8e8;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--bg-secondary);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 60px;
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--text-primary);
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 45px;
+            list-style: none;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-center a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+
+        .nav-center a:hover {
+            color: var(--accent-primary);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-right > div {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .login-link,
+        .signup-link {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+
+        .login-link:hover {
+            color: var(--accent-primary);
+        }
+
+        .signup-link {
+            padding: 10px 25px;
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            border-radius: 2px;
+        }
+
+        .signup-link:hover {
+            background: var(--accent-primary);
+            color: #ffffff;
+        }
+
+        .theme-toggle {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #ffffff;
+            transform: rotate(20deg);
+        }
+
+        .theme-toggle .icon {
+            position: absolute;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .theme-toggle .sun-icon {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+
+        .theme-toggle .moon-icon {
+            opacity: 0;
+            transform: rotate(180deg);
+        }
+
+        body.dark-theme .theme-toggle .sun-icon {
+            opacity: 0;
+            transform: rotate(180deg);
+        }
+
+        body.dark-theme .theme-toggle .moon-icon {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+
+        /* Navigation Tabs */
+        .service-tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border-color);
+            justify-content: center;
+            padding: 0 60px;
+            transition: background-color 0.3s ease;
+        }
+
+        .service-tabs button {
+            padding: 20px 35px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 400;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+        }
+
+        .service-tabs button::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.3s;
+        }
+
+        .service-tabs button:hover::after,
+        .service-tabs button.active::after {
+            width: 100%;
+        }
+
+        .service-tabs button.active {
+            color: var(--text-primary);
+        }
+
+        /* Main Content */
+        .content {
+            padding: 80px 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        .section-title .accent {
+            color: var(--accent-primary);
+            font-style: italic;
+        }
+
+        .section-subtitle {
+            font-size: 1.1em;
+            color: var(--text-secondary);
+            margin-bottom: 60px;
+            font-weight: 300;
+            max-width: 700px;
+        }
+
+        /* Grid Layouts */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-bottom: 80px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        /* Service Cards */
+        .service-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px 30px;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(201, 165, 103, 0.15);
+            border-color: var(--accent-primary);
+        }
+
+        body.dark-theme .service-card:hover {
+            box-shadow: 0 10px 40px rgba(201, 165, 103, 0.25);
+        }
+
+        .service-card h3 {
+            color: var(--text-primary);
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            font-weight: 400;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .service-card ul {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+
+        .service-card ul li {
+            padding: 10px 0;
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .price-tag {
+            background: transparent;
+            color: var(--accent-primary);
+            padding: 0;
+            font-weight: 400;
+            font-size: 1.3em;
+            margin-top: 20px;
+            display: inline-block;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Economic Segment Cards */
+        .segment-card {
+            background: var(--bg-tertiary);
+            padding: 50px 40px;
+            border-left: 3px solid var(--accent-primary);
+            margin-bottom: 40px;
+            transition: background-color 0.3s ease;
+        }
+
+        .segment-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-weight: 400;
+        }
+
+        .segment-card .subtitle {
+            font-size: 1em;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            background: var(--bg-secondary);
+            padding: 20px;
+            font-size: 0.95em;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease;
+        }
+
+        /* Pricing Tables */
+        .pricing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 40px;
+            border: 1px solid var(--border-color);
+        }
+
+        .pricing-table thead {
+            background: var(--table-header-bg);
+            color: var(--table-header-text);
+        }
+
+        .pricing-table th,
+        .pricing-table td {
+            padding: 20px;
+            text-align: left;
+            font-size: 0.95em;
+        }
+
+        .pricing-table th {
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        .pricing-table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pricing-table tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .pricing-table td {
+            color: var(--text-secondary);
+        }
+
+        .pricing-table td:nth-child(3) {
+            color: var(--accent-primary);
+            font-weight: 500;
+        }
+
+        /* Order Form */
+        .order-form {
+            background: var(--bg-tertiary);
+            padding: 60px 50px;
+            margin-top: 60px;
+            transition: background-color 0.3s ease;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+            font-weight: 400;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1em;
+            transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 18px 45px;
+            border: 2px solid var(--accent-secondary);
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            font-size: 0.9em;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+        }
+
+        /* Subscription Plans */
+        .subscription-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .subscription-plan {
+            background: var(--card-bg);
+            padding: 50px 40px;
+            text-align: center;
+            transition: all 0.4s;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .subscription-plan:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 50px rgba(201, 165, 103, 0.15);
+            border-color: var(--accent-primary);
+        }
+
+        body.dark-theme .subscription-plan:hover {
+            box-shadow: 0 15px 50px rgba(201, 165, 103, 0.25);
+        }
+
+        .subscription-plan.popular {
+            border: 2px solid var(--accent-primary);
+            position: relative;
+        }
+
+        .subscription-plan.popular::before {
+            content: "RECOMMENDED";
+            position: absolute;
+            top: 20px;
+            right: -10px;
+            background: var(--accent-primary);
+            color: #ffffff;
+            padding: 5px 15px;
+            font-size: 0.7em;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .plan-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8em;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .plan-price {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            color: var(--accent-primary);
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .plan-duration {
+            color: var(--text-light);
+            margin-bottom: 40px;
+            font-size: 0.9em;
+        }
+
+        .plan-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 40px;
+        }
+
+        .plan-features li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3em;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Premium Highlight Section */
+        .premium-highlight {
+            background: var(--highlight-bg);
+            color: var(--highlight-text);
+            padding: 80px 60px;
+            margin: 80px -60px;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .premium-highlight h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .premium-highlight p {
+            font-size: 1.1em;
+            margin-bottom: 40px;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 1px solid var(--border-color);
+            font-size: 0.75em;
+            font-weight: 400;
+            margin-left: 10px;
+            letter-spacing: 1px;
+        }
+
+        .badge-new {
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            border-color: var(--accent-secondary);
+        }
+
+        .badge-popular {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        /* Estimate Result */
+        #estimate-result {
+            margin-top: 40px;
+            padding: 40px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-primary);
+            display: none;
+            transition: background-color 0.3s ease;
+        }
+
+        #estimate-result h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 400;
+        }
+
+        /* Order Success Alert */
+        #order-success-alert {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.55);
+            align-items: center;
+            justify-content: center;
+            animation: fadeInOverlay 0.3s ease;
+        }
+
+        #order-success-alert.show {
+            display: flex;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .alert-box {
+            background: var(--bg-secondary);
+            border-top: 4px solid var(--accent-primary);
+            padding: 55px 60px;
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+            animation: slideUpAlert 0.35s ease;
+            position: relative;
+        }
+
+        @keyframes slideUpAlert {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .alert-box h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8em;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .alert-box p {
+            font-size: 0.98em;
+            color: var(--text-secondary);
+            font-weight: 300;
+            line-height: 1.6;
+            margin-bottom: 35px;
+        }
+
+        .alert-btn {
+            padding: 15px 40px;
+            border: 2px solid var(--accent-primary);
+            background: var(--accent-primary);
+            color: #ffffff;
+            font-size: 0.85em;
+            font-weight: 400;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+
+        .alert-btn:hover {
+            background: transparent;
+            color: var(--accent-primary);
+        }
+
+        /* =============================================
+           PAYMENT MODAL STYLES
+        ============================================= */
+        #payment-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.65);
+            align-items: center;
+            justify-content: center;
+            animation: fadeInOverlay 0.3s ease;
+        }
+
+        #payment-modal.show {
+            display: flex;
+        }
+
+        .payment-box {
+            background: var(--bg-secondary);
+            border-top: 4px solid var(--accent-primary);
+            padding: 0;
+            max-width: 520px;
+            width: 93%;
+            animation: slideUpAlert 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-box-header {
+            padding: 30px 40px 25px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .payment-close-btn {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            font-size: 1.6rem;
+            color: var(--text-light);
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+            padding: 4px 8px;
+        }
+
+        .payment-close-btn:hover {
+            color: var(--accent-primary);
+        }
+
+        .payment-plan-badge {
+            display: inline-block;
+            background: rgba(201, 165, 103, 0.15);
+            color: var(--accent-primary);
+            border: 1px solid rgba(201, 165, 103, 0.4);
+            padding: 4px 14px;
+            font-size: 0.75em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .payment-box-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7em;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .payment-amount-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 2em;
+            color: var(--accent-primary);
+            font-weight: 400;
+        }
+
+        .payment-amount-display span {
+            font-family: 'Lato', sans-serif;
+            font-size: 0.45em;
+            color: var(--text-light);
+            font-weight: 300;
+            vertical-align: middle;
+        }
+
+        .payment-box-body {
+            padding: 30px 40px 40px;
+        }
+
+        /* Payment Method Tabs */
+        .pay-method-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            gap: 0;
+        }
+
+        .pay-method-tab {
+            flex: 1;
+            padding: 13px 10px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 0.82em;
+            font-weight: 400;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s;
+            position: relative;
+            font-family: 'Lato', sans-serif;
+        }
+
+        .pay-method-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            transition: width 0.3s;
+        }
+
+        .pay-method-tab.active {
+            color: var(--text-primary);
+        }
+
+        .pay-method-tab.active::after {
+            width: 100%;
+        }
+
+        .pay-panel {
+            display: none;
+        }
+
+        .pay-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Card Panel */
+        .card-field-group {
+            margin-bottom: 18px;
+        }
+
+        .card-field-group label {
+            display: block;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .card-field-group input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 0.95em;
+            font-family: 'Lato', sans-serif;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .card-field-group input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .card-field-group input::placeholder {
+            color: var(--text-light);
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .card-type-icons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .card-type-icon {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+        }
+
+        /* UPI Panel */
+        .upi-apps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .upi-app-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.92em;
+            font-weight: 400;
+            font-family: 'Lato', sans-serif;
+            transition: all 0.25s;
+            text-align: left;
+            position: relative;
+        }
+
+        .upi-app-btn:hover {
+            border-color: var(--accent-primary);
+            background: rgba(201, 165, 103, 0.07);
+        }
+
+        .upi-app-btn.selected {
+            border-color: var(--accent-primary);
+            background: rgba(201, 165, 103, 0.12);
+        }
+
+        .upi-app-btn.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 0.75em;
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .upi-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            flex-shrink: 0;
+        }
+
+        .upi-app-name {
+            font-weight: 500;
+            font-size: 0.88em;
+        }
+
+        .upi-app-desc {
+            font-size: 0.75em;
+            color: var(--text-light);
+        }
+
+        /* GPay colors */
+        .icon-gpay { background: linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335); }
+        /* PhonePe colors */
+        .icon-phonepe { background: #5F259F; }
+        /* Paytm colors */
+        .icon-paytm { background: #002970; }
+        /* BHIM colors */
+        .icon-bhim { background: #00A651; }
+
+        .upi-id-field {
+            margin-top: 5px;
+        }
+
+        .upi-id-field label {
+            display: block;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .upi-id-input-wrap {
+            display: flex;
+            gap: 0;
+        }
+
+        .upi-id-input-wrap input {
+            flex: 1;
+            padding: 13px 15px;
+            border: 1px solid var(--border-color);
+            border-right: none;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 0.95em;
+            font-family: 'Lato', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .upi-id-input-wrap input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .upi-id-input-wrap input::placeholder {
+            color: var(--text-light);
+        }
+
+        .upi-verify-btn {
+            padding: 13px 18px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 0.78em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Lato', sans-serif;
+            white-space: nowrap;
+        }
+
+        .upi-verify-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Pay Now Button */
+        .pay-now-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            background: var(--accent-primary);
+            color: #ffffff;
+            font-size: 0.9em;
+            font-weight: 400;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 28px;
+            font-family: 'Lato', sans-serif;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pay-now-btn:hover {
+            background: #b8924e;
+        }
+
+        .pay-now-btn:active {
+            transform: scale(0.99);
+        }
+
+        .pay-now-btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* Secure badges row */
+        .secure-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 16px;
+            font-size: 0.75em;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+        }
+
+        .secure-row span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Payment Success State */
+        #payment-success-view {
+            display: none;
+            text-align: center;
+            padding: 20px 0 10px;
+        }
+
+        #payment-success-view .success-icon {
+            font-size: 3.5rem;
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        #payment-success-view h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7em;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        #payment-success-view p {
+            font-size: 0.95em;
+            color: var(--text-secondary);
+            font-weight: 300;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        #payment-success-view .success-plan-name {
+            color: var(--accent-primary);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1em;
+        }
+
+        .payment-success-close {
+            margin-top: 30px;
+            padding: 15px 40px;
+            border: 2px solid var(--accent-primary);
+            background: var(--accent-primary);
+            color: #ffffff;
+            font-size: 0.85em;
+            font-weight: 400;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Lato', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .payment-success-close:hover {
+            background: transparent;
+            color: var(--accent-primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            nav,
+            .service-tabs,
+            .content,
+            .premium-highlight {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 25px;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 1.4rem;
+            }
+
+            .nav-center {
+                gap: 20px;
+                font-size: 0.85rem;
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav-right {
+                gap: 15px;
+            }
+
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .service-tabs {
+                padding: 0 20px;
+            }
+
+            .service-tabs button {
+                font-size: 0.75em;
+                padding: 15px 20px;
+            }
+
+            .content,
+            .premium-highlight {
+                padding: 40px 25px;
+            }
+
+            .section-title {
+                font-size: 2em;
+            }
+
+            .service-grid,
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-form {
+                padding: 40px 30px;
+            }
+
+            .payment-box-header,
+            .payment-box-body {
+                padding-left: 25px;
+                padding-right: 25px;
+            }
+
+            .upi-apps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .alert-box {
+                padding: 40px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Order Success Alert Overlay -->
+    <div id="order-success-alert">
+        <div class="alert-box">
+            <span class="alert-icon">✓</span>
+            <h3>Order Submitted!</h3>
+            <p>Your laundry service has been successfully booked. We'll confirm your pickup shortly via SMS or WhatsApp.</p>
+            <button class="alert-btn" onclick="closeOrderAlert()">Add Another Order</button>
+        </div>
+    </div>
+
+    <!-- =============================================
+         PAYMENT MODAL
+    ============================================= -->
+    <div id="payment-modal">
+        <div class="payment-box">
+
+            <!-- Header -->
+            <div class="payment-box-header">
+                <button class="payment-close-btn" onclick="closePaymentModal()" aria-label="Close">&#x2715;</button>
+                <div class="payment-plan-badge" id="modal-plan-badge">Basic Plan</div>
+                <h3>Complete Your Payment</h3>
+                <div class="payment-amount-display" id="modal-amount">₹599 <span>/ month</span></div>
+            </div>
+
+            <!-- Body: payment form -->
+            <div class="payment-box-body" id="payment-form-view">
+
+                <!-- Method Tabs -->
+                <div class="pay-method-tabs">
+                    <button class="pay-method-tab active" onclick="switchPayTab('card', this)">💳 Card</button>
+                    <button class="pay-method-tab" onclick="switchPayTab('upi', this)">📱 UPI / Apps</button>
+                </div>
+
+                <!-- CARD PANEL -->
+                <div class="pay-panel active" id="panel-card">
+                    <div class="card-type-icons">
+                        <div class="card-type-icon">VISA</div>
+                        <div class="card-type-icon">MC</div>
+                        <div class="card-type-icon">RuPay</div>
+                        <div class="card-type-icon">AMEX</div>
+                    </div>
+
+                    <div class="card-field-group">
+                        <label>Cardholder Name</label>
+                        <input type="text" id="card-name" placeholder="Name as on card" autocomplete="cc-name" />
+                    </div>
+                    <div class="card-field-group">
+                        <label>Card Number</label>
+                        <input type="text" id="card-number" placeholder="0000  0000  0000  0000" maxlength="19" autocomplete="cc-number" oninput="formatCardNumber(this)" />
+                    </div>
+                    <div class="card-row">
+                        <div class="card-field-group">
+                            <label>Expiry Date</label>
+                            <input type="text" id="card-expiry" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp" oninput="formatExpiry(this)" />
+                        </div>
+                        <div class="card-field-group">
+                            <label>CVV</label>
+                            <input type="password" id="card-cvv" placeholder="•••" maxlength="4" autocomplete="cc-csc" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI PANEL -->
+                <div class="pay-panel" id="panel-upi">
+                    <div class="upi-apps-grid">
+                        <button class="upi-app-btn" onclick="selectUpiApp(this, 'Google Pay')">
+                            <div class="upi-icon icon-gpay">G</div>
+                            <div>
+                                <div class="upi-app-name">Google Pay</div>
+                                <div class="upi-app-desc">Pay via GPay UPI</div>
+                            </div>
+                        </button>
+                        <button class="upi-app-btn" onclick="selectUpiApp(this, 'PhonePe')">
+                            <div class="upi-icon icon-phonepe">𝑷</div>
+                            <div>
+                                <div class="upi-app-name">PhonePe</div>
+                                <div class="upi-app-desc">Pay via PhonePe UPI</div>
+                            </div>
+                        </button>
+                        <button class="upi-app-btn" onclick="selectUpiApp(this, 'Paytm')">
+                            <div class="upi-icon icon-paytm">₹</div>
+                            <div>
+                                <div class="upi-app-name">Paytm</div>
+                                <div class="upi-app-desc">Wallet & UPI</div>
+                            </div>
+                        </button>
+                        <button class="upi-app-btn" onclick="selectUpiApp(this, 'BHIM UPI')">
+                            <div class="upi-icon icon-bhim">B</div>
+                            <div>
+                                <div class="upi-app-name">BHIM UPI</div>
+                                <div class="upi-app-desc">Bank UPI transfer</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="upi-id-field">
+                        <label>Or Enter UPI ID Manually</label>
+                        <div class="upi-id-input-wrap">
+                            <input type="text" id="upi-id" placeholder="yourname@upi" />
+                            <button class="upi-verify-btn" onclick="verifyUpi()">Verify</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pay Now -->
+                <button class="pay-now-btn" id="pay-now-btn" onclick="processPayment()">
+                    Pay Now
+                </button>
+
+                <div class="secure-row">
+                    <span>🔒 256-bit SSL Secured</span>
+                    <span>·</span>
+                    <span>🛡️ PCI DSS Compliant</span>
+                    <span>·</span>
+                    <span>✅ RBI Approved</span>
+                </div>
+            </div>
+
+            <!-- Success View (hidden by default) -->
+            <div class="payment-box-body" id="payment-success-view">
+                <span class="success-icon">✅</span>
+                <h3>Payment Successful!</h3>
+                <p>You're now subscribed to</p>
+                <p class="success-plan-name" id="success-plan-name">Basic Plan</p>
+                <p style="margin-top: 12px;">A confirmation has been sent to your registered mobile & email. Enjoy your premium laundry experience!</p>
+                <button class="payment-success-close" onclick="closePaymentModal()">Done</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation placeholder -->
+        <div th:replace="fragments/navbar :: navbar"></div>
+
+        <div class="service-tabs">
+            <button class="active" onclick="showTab('pricing')">Services</button>
+            <button onclick="showTab('segments')">Our Clients</button>
+            <button onclick="showTab('subscriptions')">Subscriptions</button>
+            <button onclick="showTab('order')">Book Now</button>
+            <button onclick="showTab('premium')">Premium</button>
+        </div>
+
+        <div class="content">
+            <!-- Pricing & Services Tab -->
+            <div id="pricing" class="tab-content active">
+                <h2 class="section-title">
+                    Elevate Your <span class="accent">Wardrobe</span> Care
+                </h2>
+                <p class="section-subtitle">
+                    Discover our curated collection of premium laundry services that speak to your unique needs. Timeless quality meets contemporary convenience.
+                </p>
+
+                <div class="service-grid">
+                    <div class="service-card">
+                        <h3>Washing Only</h3>
+                        <ul>
+                            <li>Regular machine wash</li>
+                            <li>Detergent included</li>
+                            <li>Fabric softener available</li>
+                            <li>24-48 hour service</li>
+                        </ul>
+                        <span class="price-tag">₹30/kg</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Wash + Dry</h3>
+                        <ul>
+                            <li>Machine wash & tumble dry</li>
+                            <li>Proper folding</li>
+                            <li>Hygiene maintained</li>
+                            <li>Same day available</li>
+                        </ul>
+                        <span class="price-tag">₹45/kg</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Wash-Dry-Fold</h3>
+                        <ul>
+                            <li>Complete care package</li>
+                            <li>Neatly folded clothes</li>
+                            <li>Organized packing</li>
+                            <li>Ready to store</li>
+                        </ul>
+                        <span class="price-tag">₹55/kg</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Ironing Service</h3>
+                        <ul>
+                            <li>Per piece pricing</li>
+                            <li>Standard press iron</li>
+                            <li>Quick service</li>
+                            <li>School & office special</li>
+                        </ul>
+                        <span class="price-tag">₹8-15/piece</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Steam Ironing</h3>
+                        <ul>
+                            <li>Premium finish</li>
+                            <li>Wrinkle-free guarantee</li>
+                            <li>Fabric safe</li>
+                            <li>Formal wear specialty</li>
+                        </ul>
+                        <span class="price-tag">₹20-40/piece</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Dry Cleaning</h3>
+                        <ul>
+                            <li>Suits, blazers, designer wear</li>
+                            <li>Chemical cleaning process</li>
+                            <li>Stain removal included</li>
+                            <li>Premium packaging</li>
+                        </ul>
+                        <span class="price-tag">₹150-500/piece</span>
+                    </div>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 80px">
+                    Our <span class="accent">Pricing</span>
+                </h2>
+                <p class="section-subtitle">Transparent, fair pricing for every garment and service</p>
+                <table class="pricing-table">
+                    <thead>
+                        <tr>
+                            <th>Item Type</th>
+                            <th>Service Type</th>
+                            <th>Pricing</th>
+                            <th>Turnaround Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Regular Clothes (Bulk)</td><td>Wash Only</td><td>₹30/kg</td><td>24-48 hours</td></tr>
+                        <tr><td>Regular Clothes (Bulk)</td><td>Wash + Dry + Fold</td><td>₹55/kg</td><td>12-24 hours</td></tr>
+                        <tr><td>Shirts (Formal)</td><td>Iron Only</td><td>₹15/piece</td><td>Same day</td></tr>
+                        <tr><td>Shirts (Formal)</td><td>Steam Iron</td><td>₹25/piece</td><td>Same day</td></tr>
+                        <tr><td>Sarees</td><td>Iron Only</td><td>₹30/piece</td><td>Same day</td></tr>
+                        <tr><td>Sarees (Silk/Designer)</td><td>Dry Clean</td><td>₹200/piece</td><td>2-3 days</td></tr>
+                        <tr><td>Suits/Blazers</td><td>Dry Clean</td><td>₹300/piece</td><td>2-3 days</td></tr>
+                        <tr><td>Blankets/Comforters</td><td>Wash + Dry</td><td>₹150-300/piece</td><td>3-4 days</td></tr>
+                        <tr><td>Curtains</td><td>Wash + Dry</td><td>₹80/kg</td><td>2-3 days</td></tr>
+                        <tr><td>School Uniforms</td><td>Wash + Iron</td><td>₹25/set</td><td>Same day</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Customer Segments Tab -->
+            <div id="segments" class="tab-content">
+                <h2 class="section-title">
+                    Tailored for <span class="accent">Every</span> Lifestyle
+                </h2>
+                <p class="section-subtitle">
+                    From everyday essentials to luxury garments, we understand your unique needs and deliver excellence at every price point.
+                </p>
+                <div class="service-grid">
+                    <div class="segment-card">
+                        <h3>Budget-Friendly Services</h3>
+                        <p class="subtitle">Affordable solutions for cost-conscious families</p>
+                        <p><strong>Target Customers:</strong> Lower-income households, students, daily wage workers</p>
+                        <div class="feature-list">
+                            <div class="feature-item"><strong>Pricing:</strong> Per-piece counting</div>
+                            <div class="feature-item"><strong>Focus:</strong> Ironing services</div>
+                            <div class="feature-item"><strong>Popular:</strong> School uniforms</div>
+                            <div class="feature-item"><strong>Usage:</strong> Special occasions only</div>
+                            <div class="feature-item"><strong>Turnaround:</strong> 24-48 hours</div>
+                            <div class="feature-item"><strong>Payment:</strong> Cash preferred</div>
+                        </div>
+                    </div>
+                    <div class="segment-card">
+                        <h3>Middle-Class Solutions</h3>
+                        <p class="subtitle">Balance of quality, convenience, and affordability</p>
+                        <p><strong>Target Customers:</strong> Working professionals, small families, dual-income households</p>
+                        <div class="feature-list">
+                            <div class="feature-item"><strong>Pricing:</strong> Per kg + Per piece</div>
+                            <div class="feature-item"><strong>Focus:</strong> Time-saving packages</div>
+                            <div class="feature-item"><strong>Popular:</strong> Wash-dry-fold</div>
+                            <div class="feature-item"><strong>Usage:</strong> Weekly/bi-weekly</div>
+                            <div class="feature-item"><strong>Turnaround:</strong> 12-24 hours</div>
+                            <div class="feature-item"><strong>Payment:</strong> Cash/UPI/Card</div>
+                        </div>
+                    </div>
+                    <div class="segment-card">
+                        <h3>Premium & Luxury Services</h3>
+                        <p class="subtitle">White-glove service for discerning customers</p>
+                        <p><strong>Target Customers:</strong> High-income families, executives, luxury garment owners</p>
+                        <div class="feature-list">
+                            <div class="feature-item"><strong>Pricing:</strong> Premium per piece</div>
+                            <div class="feature-item"><strong>Focus:</strong> Fabric care excellence</div>
+                            <div class="feature-item"><strong>Popular:</strong> Dry cleaning</div>
+                            <div class="feature-item"><strong>Usage:</strong> Regular service</div>
+                            <div class="feature-item"><strong>Turnaround:</strong> Same day/Express</div>
+                            <div class="feature-item"><strong>Payment:</strong> App/Online preferred</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">40%</div>
+                        <div class="stat-label">Budget Customers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">45%</div>
+                        <div class="stat-label">Middle-Class Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">15%</div>
+                        <div class="stat-label">Premium Clients</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support Available</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Plans Tab -->
+            <div id="subscriptions" class="tab-content">
+                <h2 class="section-title">
+                    Monthly <span class="accent">Subscriptions</span>
+                </h2>
+                <p class="section-subtitle">
+                    Save up to 30% with our carefully curated subscription packages. Designed for the modern lifestyle, perfect for regular care.
+                </p>
+
+                <div class="subscription-grid">
+                    <div class="subscription-plan">
+                        <div class="plan-name">Basic Plan</div>
+                        <div class="plan-price">₹599</div>
+                        <div class="plan-duration">per month</div>
+                        <ul class="plan-features">
+                            <li>✓ 5 kg laundry per month</li>
+                            <li>✓ Wash + Dry + Fold</li>
+                            <li>✓ 20 pieces ironing free</li>
+                            <li>✓ 48-hour delivery</li>
+                            <li>✓ Pick-up available</li>
+                            <li>✓ Basic packaging</li>
+                        </ul>
+                        <button class="btn" onclick="openPaymentModal('Basic Plan', '₹599', 'month')">Subscribe Now</button>
+                    </div>
+
+                    <div class="subscription-plan popular">
+                        <div class="plan-name">Family Plan</div>
+                        <div class="plan-price">₹1,199</div>
+                        <div class="plan-duration">per month</div>
+                        <ul class="plan-features">
+                            <li>✓ 12 kg laundry per month</li>
+                            <li>✓ Wash + Dry + Fold</li>
+                            <li>✓ 50 pieces ironing free</li>
+                            <li>✓ 24-hour delivery</li>
+                            <li>✓ Free pick-up & delivery</li>
+                            <li>✓ Priority service</li>
+                            <li>✓ 2 dry cleaning pieces free</li>
+                            <li>✓ WhatsApp support</li>
+                        </ul>
+                        <button class="btn" onclick="openPaymentModal('Family Plan', '₹1,199', 'month')">Most Popular</button>
+                    </div>
+
+                    <div class="subscription-plan">
+                        <div class="plan-name">Premium Plan</div>
+                        <div class="plan-price">₹2,499</div>
+                        <div class="plan-duration">per month</div>
+                        <ul class="plan-features">
+                            <li>✓ 25 kg laundry per month</li>
+                            <li>✓ All premium services</li>
+                            <li>✓ Unlimited ironing</li>
+                            <li>✓ Same-day delivery option</li>
+                            <li>✓ Free pick-up & delivery</li>
+                            <li>✓ 5 dry cleaning pieces free</li>
+                            <li>✓ Stain removal included</li>
+                            <li>✓ Premium packaging</li>
+                            <li>✓ Dedicated support</li>
+                            <li>✓ Express service anytime</li>
+                        </ul>
+                        <button class="btn" onclick="openPaymentModal('Premium Plan', '₹2,499', 'month')">Go Premium</button>
+                    </div>
+
+                    <div class="subscription-plan">
+                        <div class="plan-name">Executive Plan</div>
+                        <div class="plan-price">₹4,999</div>
+                        <div class="plan-duration">per month</div>
+                        <ul class="plan-features">
+                            <li>✓ Unlimited laundry</li>
+                            <li>✓ All services included</li>
+                            <li>✓ Unlimited dry cleaning</li>
+                            <li>✓ Same-day guarantee</li>
+                            <li>✓ Scheduled pick-up/delivery</li>
+                            <li>✓ Luxury packaging</li>
+                            <li>✓ Fabric conditioning</li>
+                            <li>✓ Garment repair service</li>
+                            <li>✓ Fragrance selection</li>
+                            <li>✓ VIP customer care</li>
+                            <li>✓ Mobile app access</li>
+                        </ul>
+                        <button class="btn" onclick="openPaymentModal('Executive Plan', '₹4,999', 'month')">Ultimate Care</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Form Tab -->
+            <div id="order" class="tab-content">
+                <h2 class="section-title">
+                    Book Your <span class="accent">Service</span>
+                </h2>
+                <p class="section-subtitle">
+                    Experience effortless garment care. Schedule your pickup and let us handle the rest.
+                </p>
+
+                <form id="order-form" class="order-form" onsubmit="handleOrderSubmit(event)">
+                    <h3 style="margin-bottom: 20px; color: var(--text-primary); font-family: 'Playfair Display', serif; font-weight: 400;">Customer Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" />
+                        </div>
+                        <div class="form-group">
+                            <label for="customer-type">Customer Category *</label>
+                            <select id="customer-type" name="customerType" required>
+                                <option value="">Select Category</option>
+                                <option value="budget">Budget (Cost-focused)</option>
+                                <option value="middle">Middle-Class (Balanced)</option>
+                                <option value="premium">Premium (Quality-focused)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Pickup Address *</label>
+                        <textarea id="address" name="address" rows="3" required></textarea>
+                    </div>
+                    <h3 style="margin: 30px 0 20px; color: var(--text-primary); font-family: 'Playfair Display', serif; font-weight: 400;">Service Selection</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="service-type">Service Type *</label>
+                            <select id="service-type" name="serviceType" required>
+                                <option value="">Select Service</option>
+                                <option value="wash-only">Washing Only (₹30/kg)</option>
+                                <option value="wash-dry">Wash + Dry (₹45/kg)</option>
+                                <option value="wash-dry-fold">Wash + Dry + Fold (₹55/kg)</option>
+                                <option value="iron-only">Ironing Only (Per Piece)</option>
+                                <option value="steam-iron">Steam Ironing (Per Piece)</option>
+                                <option value="dry-clean">Dry Cleaning (Per Piece)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pricing-type">Pricing Method *</label>
+                            <select id="pricing-type" name="pricingType" required>
+                                <option value="">Select Method</option>
+                                <option value="per-kg">Per Kilogram (Bulk Clothes)</option>
+                                <option value="per-piece">Per Piece (Count Items)</option>
+                                <option value="mixed">Mixed (Both Methods)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" id="quantity" name="quantity" min="1" placeholder="Enter kg or piece count" />
+                        </div>
+                        <div class="form-group">
+                            <label for="urgency">Service Speed *</label>
+                            <select id="urgency" name="urgency" required>
+                                <option value="">Select Speed</option>
+                                <option value="standard">Standard (24-48 hrs) - No extra charge</option>
+                                <option value="express">Express (12-24 hrs) - +30%</option>
+                                <option value="same-day">Same Day (4-8 hrs) - +50%</option>
+                            </select>
+                        </div>
+                    </div>
+                    <h3 style="margin: 30px 0 20px; color: var(--text-primary); font-family: 'Playfair Display', serif; font-weight: 400;">Pickup & Delivery</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="pickup-date">Pickup Date *</label>
+                            <input type="date" id="pickup-date" name="pickupDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="pickup-time">Pickup Time *</label>
+                            <select id="pickup-time" name="pickupTime" required>
+                                <option value="">Select Time Slot</option>
+                                <option value="morning">Morning (8 AM - 12 PM)</option>
+                                <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+                                <option value="evening">Evening (4 PM - 8 PM)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery-preference">Delivery Preference *</label>
+                            <select id="delivery-preference" name="deliveryPreference" required>
+                                <option value="">Select Preference</option>
+                                <option value="home-delivery">Home Delivery (Free for Premium)</option>
+                                <option value="self-pickup">Self Pickup (Get 5% discount)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="special-instructions">Special Instructions</label>
+                        <textarea id="special-instructions" name="specialInstructions" rows="3" placeholder="Any special care instructions, delicate items, stain locations, etc."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 20px; margin-top: 30px">
+                        <button type="submit" class="btn">Submit Order</button>
+                        <button type="button" class="btn btn-outline" onclick="calculateEstimate()">Calculate Estimate</button>
+                    </div>
+                    <div id="estimate-result">
+                        <h3>Estimated Cost</h3>
+                        <div style="font-size: 1.3em; color: var(--text-secondary);">
+                            <p><strong style="color: var(--accent-primary); font-size: 1.5em; font-family: 'Playfair Display', serif;">₹<span id="total-amount">0</span></strong></p>
+                            <p style="font-size: 0.8em; margin-top: 15px; color: var(--text-light);">* Final amount may vary based on actual weight/count</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Premium Services Tab -->
+            <div id="premium" class="tab-content">
+                <h2 class="section-title">
+                    Premium & <span class="accent">Specialty</span> Services
+                </h2>
+                <p class="section-subtitle">
+                    Elevated care for your most treasured garments. Expert handling, exceptional results.
+                </p>
+                <div class="service-grid">
+                    <div class="service-card">
+                        <h3>Luxury Garment Care <span class="badge badge-new">New</span></h3>
+                        <ul>
+                            <li>Designer wear specialists</li>
+                            <li>Hand-wash for delicates</li>
+                            <li>Professional stain removal</li>
+                            <li>Garment inspection report</li>
+                            <li>Climate-controlled drying</li>
+                            <li>Luxury brand experience</li>
+                        </ul>
+                        <span class="price-tag">₹400-800/piece</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Color Restoration <span class="badge badge-popular">Popular</span></h3>
+                        <ul>
+                            <li>Fade recovery treatment</li>
+                            <li>Color-safe cleaning</li>
+                            <li>Separate processing</li>
+                            <li>Professional-grade products</li>
+                            <li>Guaranteed results</li>
+                        </ul>
+                        <span class="price-tag">₹150-300/item</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Alteration & Repair</h3>
+                        <ul>
+                            <li>Professional tailoring</li>
+                            <li>Button replacement</li>
+                            <li>Zipper repair</li>
+                            <li>Hem adjustments</li>
+                            <li>Minor tears fixed</li>
+                        </ul>
+                        <span class="price-tag">₹50-500/service</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Fragrance Selection</h3>
+                        <ul>
+                            <li>6 signature fragrances</li>
+                            <li>Long-lasting scents</li>
+                            <li>Hypoallergenic options</li>
+                            <li>Custom perfume matching</li>
+                            <li>Memory-based preference</li>
+                        </ul>
+                        <span class="price-tag">₹40/order</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Premium Packaging</h3>
+                        <ul>
+                            <li>Eco-friendly materials</li>
+                            <li>Individual garment bags</li>
+                            <li>Branded hangers</li>
+                            <li>Moisture protection</li>
+                            <li>Gift-ready presentation</li>
+                        </ul>
+                        <span class="price-tag">₹50-100/order</span>
+                    </div>
+                    <div class="service-card">
+                        <h3>Doorstep Convenience</h3>
+                        <ul>
+                            <li>Free pick-up & delivery</li>
+                            <li>Real-time tracking</li>
+                            <li>SMS/WhatsApp updates</li>
+                            <li>Scheduled service</li>
+                            <li>Contactless options</li>
+                            <li>Mobile app integration</li>
+                        </ul>
+                        <span class="price-tag">Complimentary</span>
+                    </div>
+                </div>
+
+                <div class="premium-highlight">
+                    <h2>VIP Membership Program</h2>
+                    <p>Join our exclusive VIP program and enjoy premium benefits all year round</p>
+                    <div class="pricing-grid" style="max-width: 1000px; margin: 0 auto 40px">
+                        <div style="background: rgba(201, 169, 97, 0.1); padding: 30px; border: 1px solid rgba(201, 169, 97, 0.3);">
+                            <h4 style="margin-bottom: 10px; font-weight: 400; font-size: 1.2em; font-family: 'Playfair Display', serif;">Priority Processing</h4>
+                            <p style="font-size: 0.9em; font-weight: 300; opacity: 0.9;">Your orders always go first</p>
+                        </div>
+                        <div style="background: rgba(201, 169, 97, 0.1); padding: 30px; border: 1px solid rgba(201, 169, 97, 0.3);">
+                            <h4 style="margin-bottom: 10px; font-weight: 400; font-size: 1.2em; font-family: 'Playfair Display', serif;">25% Discount</h4>
+                            <p style="font-size: 0.9em; font-weight: 300; opacity: 0.9;">On all services, year-round</p>
+                        </div>
+                        <div style="background: rgba(201, 169, 97, 0.1); padding: 30px; border: 1px solid rgba(201, 169, 97, 0.3);">
+                            <h4 style="margin-bottom: 10px; font-weight: 400; font-size: 1.2em; font-family: 'Playfair Display', serif;">Dedicated Manager</h4>
+                            <p style="font-size: 0.9em; font-weight: 300; opacity: 0.9;">Personal account handler</p>
+                        </div>
+                        <div style="background: rgba(201, 169, 97, 0.1); padding: 30px; border: 1px solid rgba(201, 169, 97, 0.3);">
+                            <h4 style="margin-bottom: 10px; font-weight: 400; font-size: 1.2em; font-family: 'Playfair Display', serif;">Flexible Scheduling</h4>
+                            <p style="font-size: 0.9em; font-weight: 300; opacity: 0.9;">Pick-up anytime you want</p>
+                        </div>
+                    </div>
+                    <div style="text-align: center">
+                        <button class="btn" onclick="openPaymentModal('VIP Membership', '₹9,999', 'year')" style="background: var(--accent-primary); color: #ffffff; border: 2px solid var(--accent-primary); font-size: 1em; padding: 18px 50px;">Become a VIP Member — ₹9,999/year</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById("themeToggle");
+        const body = document.body;
+        const currentTheme = localStorage.getItem("theme") || "light";
+        if (currentTheme === "dark") body.classList.add("dark-theme");
+        if (themeToggle) {
+            themeToggle.addEventListener("click", () => {
+                body.classList.toggle("dark-theme");
+                localStorage.setItem("theme", body.classList.contains("dark-theme") ? "dark" : "light");
+            });
+        }
+
+        // Tab Navigation
+        function showTab(tabName) {
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+            document.querySelectorAll(".service-tabs button").forEach(b => b.classList.remove("active"));
+            document.getElementById(tabName).classList.add("active");
+            event.target.classList.add("active");
+        }
+
+        // Estimate Calculator
+        function calculateEstimate() {
+            const serviceType = document.getElementById("service-type").value;
+            const pricingType = document.getElementById("pricing-type").value;
+            const quantity = parseFloat(document.getElementById("quantity").value) || 0;
+            const urgency = document.getElementById("urgency").value;
+            let basePrice = 0;
+            if (pricingType === "per-kg") {
+                if (serviceType === "wash-only") basePrice = quantity * 30;
+                else if (serviceType === "wash-dry") basePrice = quantity * 45;
+                else if (serviceType === "wash-dry-fold") basePrice = quantity * 55;
+            } else if (pricingType === "per-piece") {
+                if (serviceType === "iron-only") basePrice = quantity * 12;
+                else if (serviceType === "steam-iron") basePrice = quantity * 30;
+                else if (serviceType === "dry-clean") basePrice = quantity * 300;
+            }
+            if (urgency === "express") basePrice *= 1.3;
+            else if (urgency === "same-day") basePrice *= 1.5;
+            document.getElementById("total-amount").textContent = Math.round(basePrice);
+            document.getElementById("estimate-result").style.display = "block";
+        }
+
+        // Order Submit
+        function handleOrderSubmit(event) {
+            event.preventDefault();
+            document.getElementById("order-success-alert").classList.add("show");
+        }
+
+        function closeOrderAlert() {
+            document.getElementById("order-success-alert").classList.remove("show");
+            document.getElementById("order-form").reset();
+            document.getElementById("estimate-result").style.display = "none";
+            const today = new Date().toISOString().split("T")[0];
+            const pickupDate = document.getElementById("pickup-date");
+            if (pickupDate) pickupDate.setAttribute("min", today);
+            document.getElementById("order-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // Set min date
+        document.addEventListener("DOMContentLoaded", function () {
+            const today = new Date().toISOString().split("T")[0];
+            const pickupDate = document.getElementById("pickup-date");
+            if (pickupDate) pickupDate.setAttribute("min", today);
+        });
+
+        // =============================================
+        // PAYMENT MODAL LOGIC
+        // =============================================
+
+        let currentPlanName = '';
+
+        function openPaymentModal(planName, amount, duration) {
+            currentPlanName = planName;
+
+            // Populate modal header
+            document.getElementById('modal-plan-badge').textContent = planName;
+            document.getElementById('modal-amount').innerHTML =
+                amount + ' <span>/ ' + duration + '</span>';
+            document.getElementById('success-plan-name').textContent = planName;
+
+            // Reset to form view
+            document.getElementById('payment-form-view').style.display = 'block';
+            document.getElementById('payment-success-view').style.display = 'none';
+
+            // Reset tabs to card
+            switchPayTabByName('card');
+
+            // Reset UPI selections
+            document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('upi-id').value = '';
+
+            // Reset card fields
+            ['card-name','card-number','card-expiry','card-cvv'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+
+            // Reset pay button
+            const payBtn = document.getElementById('pay-now-btn');
+            payBtn.textContent = 'Pay Now';
+            payBtn.classList.remove('loading');
+
+            // Show modal
+            document.getElementById('payment-modal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('payment-modal').addEventListener('click', function(e) {
+            if (e.target === this) closePaymentModal();
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closePaymentModal();
+        });
+
+        function switchPayTab(panelId, clickedBtn) {
+            // Remove active from all tabs & panels
+            document.querySelectorAll('.pay-method-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
+            // Activate clicked
+            clickedBtn.classList.add('active');
+            document.getElementById('panel-' + panelId).classList.add('active');
+        }
+
+        function switchPayTabByName(panelId) {
+            document.querySelectorAll('.pay-method-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.pay-panel').forEach(p => p.classList.remove('active'));
+            const tabs = document.querySelectorAll('.pay-method-tab');
+            if (panelId === 'card') tabs[0].classList.add('active');
+            else tabs[1].classList.add('active');
+            document.getElementById('panel-' + panelId).classList.add('active');
+        }
+
+        function selectUpiApp(btn, appName) {
+            // Deselect all, select clicked
+            document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            // Optionally auto-focus UPI ID field
+            document.getElementById('upi-id').placeholder = 'yourname@' + appName.toLowerCase().replace(/\s/g,'');
+        }
+
+        function verifyUpi() {
+            const val = document.getElementById('upi-id').value.trim();
+            if (!val) {
+                alert('Please enter a UPI ID to verify.');
+                return;
+            }
+            // Simulate verify
+            const btn = document.querySelector('.upi-verify-btn');
+            btn.textContent = '✓ Verified';
+            btn.style.color = '#4caf50';
+            btn.style.borderColor = '#4caf50';
+            setTimeout(() => {
+                btn.textContent = 'Verify';
+                btn.style.color = '';
+                btn.style.borderColor = '';
+            }, 3000);
+        }
+
+        function formatCardNumber(input) {
+            let v = input.value.replace(/\D/g, '').substring(0, 16);
+            let formatted = v.replace(/(.{4})/g, '$1  ').trim();
+            input.value = formatted;
+        }
+
+        function formatExpiry(input) {
+            let v = input.value.replace(/\D/g, '').substring(0, 4);
+            if (v.length >= 3) {
+                input.value = v.substring(0,2) + ' / ' + v.substring(2);
+            } else {
+                input.value = v;
+            }
+        }
+
+        function processPayment() {
+
+            fetch('/subscribe?plan=' + encodeURIComponent(currentPlanName), {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('payment-form-view').style.display = 'none';
+                    document.getElementById('payment-success-view').style.display = 'block';
+                } else {
+                    alert("Login required.");
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>

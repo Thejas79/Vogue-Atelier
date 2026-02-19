@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOGUE ATELIER - Premium Services</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Light Theme Variables (Default) */
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f5f5;
+            --text-primary: #2c2c2c;
+            --text-secondary: #666;
+            --text-light: #888;
+            --border-color: #e8e8e8;
+            --accent-primary: #c9a567;
+            --accent-secondary: #1a1a1a;
+            --footer-bg: #1a1a1a;
+            --footer-text: #ffffff;
+            --footer-text-light: #b8b8b8;
+            --service-card-bg: #ffffff;
+            --nav-bg: #ffffff;
+            --hero-bg: #ffffff;
+        }
+
+        /* Dark Theme Variables */
+        body.dark-theme {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #b8b8b8;
+            --text-light: #888;
+            --border-color: #333;
+            --accent-primary: #c9a567;
+            --accent-secondary: #e8e8e8;
+            --footer-bg: #0f0f0f;
+            --footer-text: #ffffff;
+            --footer-text-light: #b8b8b8;
+            --service-card-bg: #1a1a1a;
+            --nav-bg: #1a1a1a;
+            --hero-bg: #1a1a1a;
+        }
+
+        /* Navigation - Consistent Styling */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 60px;
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--text-primary);
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 45px;
+            list-style: none;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-center a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+
+        .nav-center a:hover {
+            color: var(--accent-primary);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-right > div {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .login-link,
+        .signup-link {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+
+        .login-link:hover {
+            color: var(--accent-primary);
+        }
+
+        .signup-link {
+            padding: 10px 25px;
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            border-radius: 2px;
+        }
+
+        .signup-link:hover {
+            background: var(--accent-primary);
+            color: #ffffff;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #ffffff;
+            transform: rotate(20deg);
+        }
+
+        .theme-toggle .icon {
+            position: absolute;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .theme-toggle .sun-icon {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+
+        .theme-toggle .moon-icon {
+            opacity: 0;
+            transform: rotate(180deg);
+        }
+
+        body.dark-theme .theme-toggle .sun-icon {
+            opacity: 0;
+            transform: rotate(180deg);
+        }
+
+        body.dark-theme .theme-toggle .moon-icon {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: calc(100vh - 100px);
+            background: var(--hero-bg);
+            transition: background-color 0.3s ease;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 60px;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+        }
+
+        .hero-title .accent {
+            font-style: italic;
+            color: var(--accent-primary);
+            font-weight: 400;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 50px;
+            max-width: 500px;
+            font-weight: 300;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            padding: 18px 45px;
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-primary);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            padding: 18px 45px;
+            background: transparent;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 400;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: 2px solid var(--text-primary);
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            transform: translateY(-2px);
+        }
+
+        .hero-image {
+            position: relative;
+            overflow: hidden;
+            border-radius: 6%;
+            background: #000;
+        }
+
+        .hero-slide {
+            display: none;
+            width: 100%;
+            border-radius: 6%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .hero-slide.active {
+            display: block;
+            animation: fadeIn 1s;
+        }
+
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            border-radius: 6%;
+            object-fit: cover;
+            opacity: 0.95;
+        }
+
+        body.dark-theme .hero-slide img {
+            opacity: 0.85;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Services Section */
+        .services-section {
+            padding: 100px 60px;
+            background: var(--bg-primary);
+            transition: background-color 0.3s ease;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .service-item {
+            background: var(--service-card-bg);
+            overflow: hidden;
+            transition: all 0.5s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .service-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(201, 165, 103, 0.15);
+        }
+
+        body.dark-theme .service-item:hover {
+            box-shadow: 0 20px 40px rgba(201, 165, 103, 0.25);
+        }
+
+        .service-image {
+            width: 100%;
+            height: 400px;
+            border-radius: 6%;
+            background: var(--bg-tertiary);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .service-slide {
+            border-radius: 6%;
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .service-slide.active {
+            display: block;
+            animation: fadeIn 1s;
+        }
+
+        .service-slide img {
+            width: 100%;
+            height: 100%;
+            border-radius: 6%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        body.dark-theme .service-slide img {
+            opacity: 0.9;
+        }
+
+        .service-item:hover .service-slide img {
+            transform: scale(1.05);
+        }
+
+        .service-content {
+            padding: 50px 40px;
+        }
+
+        .service-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .service-description {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 35px;
+            font-weight: 300;
+        }
+
+        .service-link {
+            display: inline-block;
+            padding: 14px 35px;
+            background: transparent;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: 1.5px solid var(--text-primary);
+            transition: all 0.3s ease;
+            font-weight: 400;
+        }
+
+        .service-link:hover {
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+        }
+
+        /* About Section */
+        .about-section {
+            background: var(--bg-secondary);
+            transition: background-color 0.3s ease;
+        }
+
+        .about-content {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .about-content p {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            padding: 80px 60px 40px;
+            transition: background-color 0.3s ease;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            max-width: 1400px;
+            margin: 0 auto 60px;
+        }
+
+        .footer-about h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            color: var(--accent-primary);
+        }
+
+        .footer-about p {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--footer-text-light);
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--footer-text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .social-links a:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-section h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            color: var(--footer-text);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 15px;
+        }
+
+        .footer-section ul li a {
+            color: var(--footer-text-light);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 300;
+            transition: color 0.3s;
+        }
+
+        .footer-section ul li a:hover {
+            color: var(--accent-primary);
+        }
+
+        .contact-info {
+            list-style: none;
+        }
+
+        .contact-info li {
+            margin-bottom: 20px;
+            color: var(--footer-text-light);
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .contact-info li strong {
+            color: var(--footer-text);
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 400;
+        }
+
+        .contact-info li a {
+            color: var(--footer-text-light);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .contact-info li a:hover {
+            color: var(--accent-primary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #333;
+            padding-top: 30px;
+            text-align: center;
+        }
+
+        .footer-bottom p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            nav {
+                padding: 25px 40px;
+            }
+
+            .nav-center {
+                gap: 30px;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-content {
+                padding: 60px 40px;
+            }
+
+            .hero-title {
+                font-size: 3.5rem;
+            }
+
+            .services-section {
+                padding: 80px 40px;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+
+            footer {
+                padding: 60px 40px 30px;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+            }
+
+            .footer-about {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 25px;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 1.4rem;
+            }
+
+            .nav-center {
+                gap: 20px;
+                font-size: 0.85rem;
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav-right {
+                gap: 15px;
+            }
+
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .hero-content {
+                padding: 50px 25px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+
+            .services-section {
+                padding: 60px 25px;
+            }
+
+            .section-title {
+                font-size: 2.2rem;
+            }
+
+            .service-image {
+                height: 300px;
+            }
+
+            .service-content {
+                padding: 35px 25px;
+            }
+
+            .service-title {
+                font-size: 1.6rem;
+            }
+
+            footer {
+                padding: 50px 25px 30px;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .footer-about {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- Hero Section with All 10 Images -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Elevate Your<br>
+                <span class="accent">Lifestyle</span><br>
+                Experience
+            </h1>
+            <p class="hero-subtitle">
+                Discover curated services designed for the discerning individual. 
+                Where timeless elegance meets contemporary convenience.
+            </p>
+            <div class="cta-buttons">
+                <form action="index" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn-primary">Explore Collection</button>
+                </form>
+                <form action="laundry" method="get" style="display: inline-block;">
+                    <button type="submit" class="btn-secondary">Care Services</button>
+                </form>
+            </div>
+        </div>
+        <div class="hero-image">
+            <!-- All 10 Images Slideshow -->
+            <div class="hero-slide active">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&h=900&fit=crop" alt="Premium Men's Fashion">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=1600&h=900&fit=crop" alt="Women's Premium Collection">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&h=900&fit=crop" alt="Designer Clothing">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&h=900&fit=crop" alt="Luxury Fashion Store">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=1600&h=900&fit=crop" alt="Premium Clothing Display">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=1600&h=900&fit=crop" alt="Professional Laundry Service">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?w=1600&h=900&fit=crop" alt="Premium Garment Care">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1558317374-067fb5f30001?w=1600&h=900&fit=crop" alt="Delicate Fabric Care">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=1600&h=900&fit=crop" alt="Laundry Care Services">
+            </div>
+            <div class="hero-slide">
+                <img src="https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?w=1600&h=900&fit=crop" alt="Premium Dry Cleaning">
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services-section" id="services">
+        <div class="section-header">
+            <h2 class="section-title">Our Premium Services</h2>
+            <p class="section-subtitle">Choose the experience tailored to your needs</p>
+        </div>
+
+        <div class="services-grid">
+            <!-- Shopping Service - First 5 Clothing Images -->
+            <div class="service-item">
+                <div class="service-image" id="shopping-slideshow">
+                    <div class="service-slide active">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&h=600&fit=crop" alt="Premium Men's Fashion">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=800&h=600&fit=crop" alt="Women's Premium Collection">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&h=600&fit=crop" alt="Designer Clothing">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=600&fit=crop" alt="Luxury Fashion Store">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=800&h=600&fit=crop" alt="Premium Clothing Display">
+                    </div>
+                </div>
+                <div class="service-content">
+                    <h3 class="service-title">Curated Shopping</h3>
+                    <p class="service-description">
+                        Explore our handpicked selection of premium fashion and lifestyle products. 
+                        Each piece reflects sophistication and timeless style.
+                    </p>
+                    <form action="index">
+                        <button type="submit" class="service-link">Shop Collection</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Laundry Service - Last 5 Laundry Images -->
+            <div class="service-item">
+                <div class="service-image" id="laundry-slideshow">
+                    <div class="service-slide active">
+                        <img src="https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=800&h=600&fit=crop" alt="Professional Laundry Service">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?w=800&h=600&fit=crop" alt="Premium Garment Care">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1558317374-067fb5f30001?w=800&h=600&fit=crop" alt="Delicate Fabric Care">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=800&h=600&fit=crop" alt="Laundry Care Services">
+                    </div>
+                    <div class="service-slide">
+                        <img src="https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?w=800&h=600&fit=crop" alt="Premium Dry Cleaning">
+                    </div>
+                </div>
+                <div class="service-content">
+                    <h3 class="service-title">Premium Care Services</h3>
+                    <p class="service-description">
+                        Professional garment care with meticulous attention to detail. 
+                        Preserve the quality and elegance of your wardrobe.
+                    </p>
+                    <form action="laundry">
+                        <button type="submit" class="service-link">View Services</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="services-section about-section" id="about">
+        <div class="section-header">
+            <h2 class="section-title">About Vogue Atelier</h2>
+            <p class="section-subtitle">Where luxury meets exceptional service</p>
+        </div>
+        <div class="about-content">
+            <p>
+                Founded with a vision to redefine premium lifestyle services, Vogue Atelier combines 
+                sophisticated elegance with modern convenience. We specialize in curating exceptional 
+                experiences for discerning individuals who appreciate quality, craftsmanship, and attention to detail.
+            </p>
+            <p>
+                From our carefully selected fashion collections to our meticulous garment care services, 
+                every aspect of Vogue Atelier reflects our commitment to excellence and timeless style.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-about">
+                <h3>VOGUE ATELIER</h3>
+                <p>
+                    Elevating lifestyle experiences through curated fashion and premium care services. 
+                    Where sophistication meets convenience in every detail.
+                </p>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Instagram">ig</a>
+                    <a href="#" aria-label="Twitter">tw</a>
+                    <a href="#" aria-label="LinkedIn">in</a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="index">Shop Collection</a></li>
+                    <li><a href="laundry">Care Services</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Services</h4>
+                <ul>
+                    <li><a href="index">Premium Shopping</a></li>
+                    <li><a href="laundry">Dry Cleaning</a></li>
+                    <li><a href="laundry">Garment Care</a></li>
+                    <li><a href="laundry">Alterations</a></li>
+                    <li><a href="#">Personal Styling</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <ul class="contact-info">
+                    <li>
+                        <strong>Address</strong>
+                        123 Fashion Avenue<br>
+                        Bengaluru, Karnataka 560001<br>
+                        India
+                    </li>
+                    <li>
+                        <strong>Phone</strong>
+                        <a href="tel:+918012345678">+91 80 1234 5678</a>
+                    </li>
+                    <li>
+                        <strong>Email</strong>
+                        <a href="mailto:contact@vogueatelier.com">contact@vogueatelier.com</a>
+                    </li>
+                    <li>
+                        <strong>Hours</strong>
+                        Mon - Sat: 10:00 AM - 8:00 PM<br>
+                        Sunday: 11:00 AM - 6:00 PM
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Vogue Atelier. All rights reserved. Designed with elegance and precision.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        // Check for saved theme preference or default to light mode
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            body.classList.add('dark-theme');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-theme');
+            
+            // Save theme preference
+            const theme = body.classList.contains('dark-theme') ? 'dark' : 'light';
+            localStorage.setItem('theme', theme);
+        });
+
+        // Hero slideshow - All 10 images
+        let heroIndex = 0;
+        const heroSlides = document.querySelectorAll('.hero-slide');
+
+        function showHeroSlide() {
+            heroSlides.forEach(slide => slide.classList.remove('active'));
+            heroSlides[heroIndex].classList.add('active');
+            heroIndex = (heroIndex + 1) % heroSlides.length;
+        }
+
+        setInterval(showHeroSlide, 5000);
+
+        // Shopping slideshow - First 5 clothing images
+        let shoppingIndex = 0;
+        const shoppingSlides = document.querySelectorAll('#shopping-slideshow .service-slide');
+
+        function showShoppingSlide() {
+            shoppingSlides.forEach(slide => slide.classList.remove('active'));
+            shoppingSlides[shoppingIndex].classList.add('active');
+            shoppingIndex = (shoppingIndex + 1) % shoppingSlides.length;
+        }
+
+        setInterval(showShoppingSlide, 5000);
+
+        // Laundry slideshow - Last 5 laundry images
+        let laundryIndex = 0;
+        const laundrySlides = document.querySelectorAll('#laundry-slideshow .service-slide');
+
+        function showLaundrySlide() {
+            laundrySlides.forEach(slide => slide.classList.remove('active'));
+            laundrySlides[laundryIndex].classList.add('active');
+            laundryIndex = (laundryIndex + 1) % laundrySlides.length;
+        }
+
+        setInterval(showLaundrySlide, 5000);
+    </script>
+</body>
+</html>
