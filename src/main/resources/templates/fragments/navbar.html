@@ -16,10 +16,21 @@
   </div>
 
   <!-- Nav links -->
-  <ul style="display:flex;list-style:none;gap:2rem;margin:0;padding:0;">
+  <ul style="display:flex;list-style:none;gap:2rem;margin:0;padding:0;align-items:center;">
     <li><a th:href="@{/home}"  class="nav-link">Home</a></li>
     <li><a th:href="@{/index}" class="nav-link">Shop</a></li>
     <li><a th:href="@{/laundry}" class="nav-link">Laundry</a></li>
+    <li>
+      <a th:href="@{/map}" class="nearby-laundry-btn" aria-label="Find Nearby Laundry">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             style="flex-shrink:0;">
+          <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Nearby Laundry</span>
+      </a>
+    </li>
   </ul>
 
   <!-- Right cluster -->
@@ -81,6 +92,46 @@
     }
     .nav-link:hover { color: #f5f0e8; }
 
+    /* Nearby Laundry Button */
+    .nearby-laundry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 6px 14px 6px 11px;
+      background: transparent;
+      border: 1px solid rgba(201, 165, 103, 0.45);
+      border-radius: 2px;
+      color: #c9a567;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-family: 'Lato', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .nearby-laundry-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(201, 165, 103, 0.08);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .nearby-laundry-btn:hover {
+      background: rgba(201, 165, 103, 0.12);
+      border-color: rgba(201, 165, 103, 0.75);
+      color: #e8c97a;
+      box-shadow: 0 0 12px rgba(201, 165, 103, 0.18);
+    }
+    .nearby-laundry-btn:hover::before { opacity: 1; }
+    .nearby-laundry-btn svg { transition: transform 0.22s ease; position: relative; }
+    .nearby-laundry-btn:hover svg { transform: translateY(-1px); }
+    .nearby-laundry-btn span { position: relative; }
+
     .icon-btn {
       display: flex; align-items: center; justify-content: center;
       width: 36px; height: 36px;
@@ -125,8 +176,6 @@
     }
     .signup-btn:hover { background: #f5f0e8; }
   </style>
-
-
 
 </nav>
 

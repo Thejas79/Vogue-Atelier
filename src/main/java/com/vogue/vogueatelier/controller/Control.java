@@ -464,9 +464,11 @@ public class Control {
     @ResponseBody
     public Map<String, String> resetPassword(@RequestParam String email,
                                               @RequestParam String otp,
-                                              @RequestParam String newPassword) {
+                                              @RequestParam String newPassword) 
+    {
         boolean valid = otpService.verifyOtp(email, otp);
-        if (!valid) {
+        if (!valid) 
+        {
             return Map.of("status", "error", "message", "Invalid or expired OTP.");
         }
         User user = userRepository.findByEmail(email).get();
@@ -474,4 +476,6 @@ public class Control {
         userRepository.save(user);
         return Map.of("status", "success", "message", "Password reset successful.");
     }
+    @GetMapping("/map")
+    public String map() { return "map"; }
 }

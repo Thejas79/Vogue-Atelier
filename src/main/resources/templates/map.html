@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Laundry - Vogue Atelier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700;900&family=Lato:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #fafafa; --bg-secondary: #ffffff; --bg-tertiary: #f5f5f5;
+            --text-primary: #2c2c2c; --text-secondary: #666; --text-light: #888;
+            --border-color: #e8e8e8; --accent-primary: #c9a567; --accent-secondary: #1a1a1a;
+            --card-bg: #ffffff;
+        }
+        body.dark-theme {
+            --bg-primary: #0a0a0a; --bg-secondary: #1a1a1a; --bg-tertiary: #2a2a2a;
+            --text-primary: #e8e8e8; --text-secondary: #b8b8b8; --text-light: #888;
+            --border-color: #333; --accent-primary: #c9a567; --accent-secondary: #e8e8e8;
+            --card-bg: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* ===== PAGE HERO BANNER ===== */
+        .page-hero {
+            background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-primary) 100%);
+            padding: 4rem 60px 3rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .page-hero::before {
+            content: '';
+            position: absolute;
+            top: -30%; right: -5%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(201,165,103,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .page-hero-inner {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; align-items: flex-end; justify-content: space-between;
+            gap: 2rem; flex-wrap: wrap;
+        }
+        .page-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem; font-weight: 900;
+            line-height: 1.1; color: var(--text-primary);
+        }
+        .page-hero h1 .accent { color: var(--accent-primary); font-style: italic; }
+        .page-hero p {
+            color: var(--text-secondary);
+            font-size: 1rem; line-height: 1.7;
+            margin-top: 0.75rem; max-width: 480px;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: rgba(201,165,103,0.1);
+            border: 1px solid rgba(201,165,103,0.3);
+            border-radius: 2px;
+            color: var(--accent-primary);
+            font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .radius-select {
+            display: flex; align-items: center; gap: 0.75rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px; padding: 0.6rem 1rem;
+        }
+        .radius-select label {
+            font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .radius-select select {
+            background: transparent; border: none; outline: none;
+            color: var(--text-primary); font-family: 'Lato', sans-serif;
+            font-size: 0.9rem; cursor: pointer;
+        }
+
+        /* ===== MAP SECTION ===== */
+        .map-section {
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+        #map {
+            height: 420px; width: 100%;
+            filter: saturate(0.85);
+            transition: filter 0.3s;
+        }
+        body.dark-theme #map { filter: saturate(0.6) brightness(0.85) hue-rotate(180deg) invert(1); }
+
+        .map-overlay-info {
+            position: absolute; bottom: 20px; left: 20px; z-index: 800;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px; padding: 0.7rem 1.2rem;
+            font-size: 0.82rem; color: var(--text-secondary);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .map-overlay-info .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-primary);
+            animation: pulse-dot 1.8s infinite;
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity:1; transform:scale(1); }
+            50% { opacity:0.5; transform:scale(1.4); }
+        }
+
+        /* ===== SHOP LIST SECTION ===== */
+        .shop-section {
+            max-width: 1400px; margin: 0 auto;
+            padding: 3rem 60px 5rem;
+        }
+
+        .section-header {
+            display: flex; align-items: baseline; justify-content: space-between;
+            margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem;
+        }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem; font-weight: 700; color: var(--text-primary);
+        }
+        .result-count {
+            font-size: 0.85rem; color: var(--text-light);
+            letter-spacing: 0.05em;
+        }
+        .result-count span { color: var(--accent-primary); font-weight: 600; }
+
+        /* Loading State */
+        #loading {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 3rem 0; color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .loading-spinner {
+            width: 20px; height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Shop Grid */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Shop Card */
+        .shop-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            display: flex; flex-direction: column; gap: 1rem;
+            transition: all 0.35s ease;
+            cursor: default;
+            position: relative; overflow: hidden;
+        }
+        .shop-card::before {
+            content: '';
+            position: absolute; left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: var(--accent-primary);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.3s ease;
+        }
+        .shop-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(201,165,103,0.12);
+            border-color: rgba(201,165,103,0.3);
+        }
+        .shop-card:hover::before { transform: scaleY(1); }
+
+        .shop-card-top {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+        }
+        .shop-icon {
+            width: 44px; height: 44px; flex-shrink: 0;
+            background: rgba(201,165,103,0.1);
+            border: 1px solid rgba(201,165,103,0.25);
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+        }
+        .shop-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem; font-weight: 600;
+            color: var(--text-primary); line-height: 1.3;
+            flex: 1;
+        }
+        .dist-badge {
+            flex-shrink: 0;
+            padding: 0.25rem 0.65rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.75rem; color: var(--text-secondary);
+            letter-spacing: 0.04em;
+        }
+
+        .shop-meta {
+            display: flex; flex-direction: column; gap: 0.4rem;
+        }
+        .shop-meta-row {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-size: 0.83rem; color: var(--text-secondary);
+        }
+        .shop-meta-row svg { flex-shrink: 0; color: var(--text-light); }
+
+        .shop-card-footer {
+            margin-top: auto;
+            display: flex; gap: 0.75rem;
+        }
+        .book-btn {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            background: var(--accent-secondary);
+            color: var(--bg-primary);
+            border: none; border-radius: 3px; cursor: pointer;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.8rem; font-weight: 700;
+            letter-spacing: 0.12em; text-transform: uppercase;
+            transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .book-btn::before {
+            content: ''; position: absolute; inset: 0;
+            background: var(--accent-primary);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: 0;
+        }
+        .book-btn:hover::before { transform: translateX(0); }
+        .book-btn span { position: relative; z-index: 1; }
+        .book-btn:hover { color: #fff; }
+
+        .directions-btn {
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 3px; cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.8rem; letter-spacing: 0.08em;
+            text-transform: uppercase; font-family: 'Lato', sans-serif;
+            transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+        }
+        .directions-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center; padding: 4rem 0;
+            color: var(--text-secondary);
+        }
+        .empty-state h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem; margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+        .empty-state p { font-size: 0.95rem; line-height: 1.7; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: #0f0f0f; color: #ccc; padding: 4rem 60px 2rem;
+        }
+        .footer-content {
+            max-width: 1400px; margin: 0 auto;
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 3rem;
+        }
+        .footer-brand h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem; color: white; margin-bottom: 1rem;
+        }
+        .footer-brand p { line-height: 1.8; margin-bottom: 1.5rem; }
+        .social-links { display: flex; gap: 1rem; }
+        .social-icon {
+            width: 40px; height: 40px; background: rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; cursor: pointer; transition: all 0.3s;
+        }
+        .social-icon:hover { background: #c9a567; }
+        .footer-links h4 { color: white; margin-bottom: 1.5rem; }
+        .footer-links ul { list-style: none; }
+        .footer-links ul li { margin-bottom: 0.8rem; }
+        .footer-links a { color: #ccc; text-decoration: none; transition: color 0.3s; }
+        .footer-links a:hover { color: #c9a567; }
+        .footer-bottom {
+            max-width: 1400px; margin: 0 auto;
+            padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center; color: #888;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-hero { padding: 3rem 25px 2rem; }
+            .shop-section { padding: 2rem 25px 3rem; }
+            footer { padding-left: 25px; padding-right: 25px; }
+            .page-hero h1 { font-size: 2.2rem; }
+            .footer-content { grid-template-columns: 1fr 1fr; gap: 2rem; }
+            .shop-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar Fragment -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+        <div class="page-hero-inner">
+            <div>
+                <div class="hero-badge">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                    Live Location Search
+                </div>
+                <h1>Nearby <span class="accent">Laundry</span><br>Shops</h1>
+                <p>Professional laundry &amp; dry cleaning services curated around your location. Quality care for your premium wardrobe.</p>
+            </div>
+            <div class="radius-select">
+                <label>Radius</label>
+                <select id="radiusSelect" onchange="updateRadius(this.value)">
+                    <option value="1000">1 km</option>
+                    <option value="3000" selected>3 km</option>
+                    <option value="5000">5 km</option>
+                    <option value="10000">10 km</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map -->
+    <div class="map-section">
+        <div id="map"></div>
+        <div class="map-overlay-info">
+            <div class="dot"></div>
+            <span id="mapStatus">Detecting your location…</span>
+        </div>
+    </div>
+
+    <!-- Shop List -->
+    <div class="shop-section">
+        <div class="section-header">
+            <h2>Laundry Shops</h2>
+            <div class="result-count" id="resultCount"></div>
+        </div>
+
+        <div id="loading">
+            <div class="loading-spinner"></div>
+            <span>Searching for laundry shops near you…</span>
+        </div>
+
+        <div class="shop-grid" id="shop-list"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>VOGUE ATELIER</h3>
+                <p>Premium fashion for those who appreciate timeless elegance and contemporary design. Curating style since 2020.</p>
+                <div class="social-links">
+                    <div class="social-icon">f</div>
+                    <div class="social-icon">t</div>
+                    <div class="social-icon">i</div>
+                    <div class="social-icon">p</div>
+                </div>
+            </div>
+            <div class="footer-links"><h4>Shop</h4><ul>
+                <li><a href="/category/women">Women's</a></li>
+                <li><a href="/category/men">Men's</a></li>
+                <li><a href="/category/accessories">Accessories</a></li>
+            </ul></div>
+            <div class="footer-links"><h4>Services</h4><ul>
+                <li><a href="/laundry">Laundry</a></li>
+                <li><a href="/map">Nearby Shops</a></li>
+            </ul></div>
+            <div class="footer-links"><h4>Support</h4><ul>
+                <li><a href="#">Contact Us</a></li>
+                <li><a href="#">FAQ</a></li>
+            </ul></div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2024 Vogue Atelier. All rights reserved.</p></div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // ===== THEME =====
+        const body = document.body;
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') body.classList.add('dark-theme');
+
+        // ===== MAP & STATE =====
+        let map;
+        let userLat, userLon;
+        let currentRadius = 3000;
+        let shopMarkers = [];
+
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            userLat = pos.coords.latitude;
+            userLon = pos.coords.longitude;
+
+            document.getElementById('mapStatus').textContent = 'Location found — showing nearby shops';
+
+            map = L.map('map').setView([userLat, userLon], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Custom user marker
+            const userIcon = L.divIcon({
+                className: '',
+                html: `<div style="
+                    width:18px;height:18px;
+                    background:#c9a567;
+                    border:3px solid #fff;
+                    border-radius:50%;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+                </div>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9]
+            });
+            L.marker([userLat, userLon], { icon: userIcon })
+                .addTo(map)
+                .bindPopup('<b style="font-family:serif">📍 You are here</b>')
+                .openPopup();
+
+            fetchLaundryShops(userLat, userLon, currentRadius);
+        }, function() {
+            document.getElementById('loading').innerHTML = `
+                <div style="text-align:center;width:100%">
+                    <p style="font-size:1.1rem;margin-bottom:0.5rem;color:var(--text-primary)">Location Access Denied</p>
+                    <p style="color:var(--text-secondary);font-size:0.9rem">Please enable location access in your browser to find nearby shops.</p>
+                </div>`;
+            document.getElementById('mapStatus').textContent = 'Location access denied';
+        });
+
+        function updateRadius(val) {
+            currentRadius = parseInt(val);
+            if (userLat && userLon) {
+                clearShopMarkers();
+                document.getElementById('shop-list').innerHTML = '';
+                document.getElementById('loading').style.display = 'flex';
+                document.getElementById('resultCount').textContent = '';
+                fetchLaundryShops(userLat, userLon, currentRadius);
+            }
+        }
+
+        function clearShopMarkers() {
+            shopMarkers.forEach(m => map.removeLayer(m));
+            shopMarkers = [];
+        }
+
+        function fetchLaundryShops(lat, lon, radius) {
+            const query = `
+                [out:json];
+                (
+                    node["shop"="laundry"](around:${radius},${lat},${lon});
+                    node["amenity"="laundry"](around:${radius},${lat},${lon});
+                    node["shop"="dry_cleaning"](around:${radius},${lat},${lon});
+                );
+                out body;
+            `;
+            const url = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    displayShops(data.elements, lat, lon);
+                })
+                .catch(() => {
+                    document.getElementById('loading').innerHTML =
+                        `<p style="color:var(--text-secondary)">Unable to fetch shops. Please try again.</p>`;
+                });
+        }
+
+        function displayShops(shops, userLat, userLon) {
+            const list = document.getElementById('shop-list');
+            const countEl = document.getElementById('resultCount');
+
+            if (shops.length === 0) {
+                countEl.innerHTML = '<span>0</span> shops found';
+                list.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1">
+                        <h3>No Shops Found</h3>
+                        <p>No laundry shops found within the selected radius.<br>Try increasing the search area.</p>
+                    </div>`;
+                return;
+            }
+
+            countEl.innerHTML = `<span>${shops.length}</span> shop${shops.length !== 1 ? 's' : ''} found`;
+
+            // Custom shop icon
+            const shopIcon = L.divIcon({
+                className: '',
+                html: `<div style="
+                    background:#1a1a1a;color:#c9a567;
+                    width:32px;height:32px;border-radius:4px;
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.35);
+                    border:1px solid rgba(201,165,103,0.4);">🏪</div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -18]
+            });
+
+            shops.forEach(shop => {
+                const name = shop.tags.name || 'Laundry Shop';
+                const address = shop.tags['addr:street'] || 'Address not listed';
+                const dist = getDistance(userLat, userLon, shop.lat, shop.lon);
+                const type = shop.tags.shop === 'dry_cleaning' ? 'Dry Cleaning' : 'Laundry';
+
+                // Map pin
+                const marker = L.marker([shop.lat, shop.lon], { icon: shopIcon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div style="font-family:'Lato',sans-serif;min-width:160px;">
+                            <strong style="font-family:'Playfair Display',serif;font-size:1rem;">${name}</strong><br>
+                            <span style="color:#888;font-size:0.8rem">${address}</span><br>
+                            <span style="color:#c9a567;font-size:0.8rem;font-weight:600">${dist} km away</span>
+                        </div>`);
+                shopMarkers.push(marker);
+
+                // Card
+                const card = document.createElement('div');
+                card.className = 'shop-card';
+                card.innerHTML = `
+                    <div class="shop-card-top">
+                        <div class="shop-icon">🏪</div>
+                        <div class="shop-name">${name}</div>
+                        <div class="dist-badge">${dist} km</div>
+                    </div>
+                    <div class="shop-meta">
+                        <div class="shop-meta-row">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            ${address}
+                        </div>
+                        <div class="shop-meta-row">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                            ${type}
+                        </div>
+                    </div>
+                    <div class="shop-card-footer">
+                        <button class="book-btn" onclick="bookShop('${name.replace(/'/g,"\\'")}', ${shop.lat}, ${shop.lon})">
+                            <span>Book Now</span>
+                        </button>
+                        <button class="directions-btn" onclick="openDirections(${shop.lat}, ${shop.lon})">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                            Directions
+                        </button>
+                    </div>
+                `;
+
+                // Animate in
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.4s ease';
+                list.appendChild(card);
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 60 * list.children.length);
+            });
+        }
+
+        function getDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2)**2 +
+                      Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2)**2;
+            return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+        }
+
+        function bookShop(shopName, lat, lon) {
+            // TODO: POST to /api/bookings
+            alert(`Booking request sent to: ${shopName}`);
+        }
+
+        function openDirections(lat, lon) {
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`, '_blank');
+        }
+    </script>
+</body>
+</html>
