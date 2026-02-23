@@ -3,7 +3,12 @@ package com.vogue.vogueatelier.service;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vogue.vogueatelier.model.Product;
@@ -11,13 +16,21 @@ import com.vogue.vogueatelier.model.Product;
 @Service
 public class ProductService {
 
-	private static final String API_BASE = "https://fashion-iota-plum.vercel.app/api/products";
-	private static final String IMAGE_BASE = "https://fashion-iota-plum.vercel.app/";
+    private static final String API_BASE = "https://fashion-iota-plum.vercel.app/api/products";
+    private static final String IMAGE_BASE = "https://fashion-iota-plum.vercel.app/";
 
+    @Cacheable(value = "products")   // ← Cache the result in memory
     public List<Product> getProducts() {
         List<Product> list = fetchProducts(API_BASE);
-        System.out.println("PRODUCTS FETCHED: " + list.size());
+        System.out.println("PRODUCTS FETCHED FROM API: " + list.size());
         return list;
+    }
+
+    // Auto-refresh cache every 30 minutes so products stay fresh
+    @Scheduled(fixedRate = 30 * 60 * 1000)
+    @CacheEvict(value = "products", allEntries = true)
+    public void refreshProductCache() {
+        System.out.println(">>> Product cache cleared — will re-fetch on next request");
     }
 
     private List<Product> fetchProducts(String endpoint) {
